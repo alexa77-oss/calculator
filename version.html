@@ -74,7 +74,7 @@
   td.calc{background:var(--calc-bg);color:var(--calc-text);font-weight:700;font-size:15px;}
   th.calc-head{background:var(--calc-head) !important;color:var(--calc-text) !important;}
 
-  /* === Цветовая градация (только для 4 показателей) === */
+  /* === Цветовая градация (только для валовой прибыли и маржинальности) === */
   td.grade-red{background:#fee2e2 !important;color:#991b1b !important;}
   td.grade-yellow{background:#fef9c3 !important;color:#854d0e !important;}
   td.grade-green{background:#dcfce7 !important;color:#166534 !important;}
@@ -272,7 +272,7 @@
       <p id="formulaExtra" class="hidden"><strong>Прибыль с учётом доп. расходов</strong> = Валовая прибыль − Логистика − Упаковка и комплектация − Комиссии и эквайринг − Прочие расходы.</p>
       <p class="note">Валовая прибыль — это разница между выручкой и закупочной стоимостью проданных товаров. Она не является чистой прибылью: в ней не учтены аренда, зарплаты, налоги, логистика и другие операционные расходы.</p>
       <h4>Цветовая градация</h4>
-      <p class="note">Цвет показывает положение категории относительно других категорий в таблице: зелёный — верхняя треть, жёлтый — средняя треть, красный — нижняя треть. Границы рассчитываются автоматически по данным, которые вы внесли.</p>
+      <p class="note">Цвет показывает положение категории относительно других категорий в таблице: зелёный — верхняя треть, жёлтый — средняя треть, красный — нижняя треть. Границы рассчитываются автоматически по данным, которые вы внесли. Цвет применяется к валовой прибыли и маржинальности, где «больше — лучше». Средний чек не окрашивается: это справочный показатель, и его нельзя оценивать по принципу «больше — лучше».</p>
     </div>
   </div>
 </div>
@@ -448,7 +448,6 @@
       var c=calcRow(r); var hasError=r._error||false;
       var gGross=gradeClass(c.gross,gc.gross);
       var gMargin=gradeClass(c.margin,gc.margin);
-      var gAvg=gradeClass(c.avgCheck,gc.avgCheck);
       var gProfit=gradeClass(c.extraFilled?c.profitExtra:null,gc.profitExtra);
       html+='<tr data-id="'+r.id+'" class="'+(hasError?'row-error':'')+'">';
       html+='<td class="num">'+r.id+'</td>';
@@ -458,7 +457,7 @@
       html+='<td class="num"><input class="cell-input" data-field="cost" inputmode="decimal" value="'+escapeHtml(r.cost===null?"":r.cost)+'" placeholder="0"></td>';
       html+='<td class="num calc '+gGross+'">'+fmtMoney(c.gross)+'</td>';
       html+='<td class="num calc '+gMargin+'">'+fmtPct(c.margin)+'</td>';
-      html+='<td class="num calc '+gAvg+'">'+fmtMoney(c.avgCheck)+'</td>';
+      html+='<td class="num calc">'+fmtMoney(c.avgCheck)+'</td>';
       if(extraOpen){
         html+='<td class="num"><input class="cell-input" data-field="log" inputmode="decimal" value="'+escapeHtml(r.log===null?"":r.log)+'" placeholder="0"></td>';
         html+='<td class="num"><input class="cell-input" data-field="pack" inputmode="decimal" value="'+escapeHtml(r.pack===null?"":r.pack)+'" placeholder="0"></td>';
@@ -1020,7 +1019,7 @@
       exportRows.forEach(function(r){
         var c=calcRow(r);
         var line=[r.id,r.name,r.orders,r.revenue,r.cost,numOrNull(c.gross),numOrNull(c.margin),numOrNull(c.avgCheck)];
-        var st=[null,null,null,null,null,styleForGrade(gradeClass(c.gross,gc.gross)),styleForGrade(gradeClass(c.margin,gc.margin)),styleForGrade(gradeClass(c.avgCheck,gc.avgCheck))];
+        var st=[null,null,null,null,null,styleForGrade(gradeClass(c.gross,gc.gross)),styleForGrade(gradeClass(c.margin,gc.margin)),null];
         if(extraOpen){
           line=line.concat([r.log,r.pack,r.comm,r.other,c.extraFilled?numOrNull(c.profitExtra):null]);
           st=st.concat([null,null,null,null,styleForGrade(gradeClass(c.extraFilled?c.profitExtra:null,gc.profitExtra))]);
